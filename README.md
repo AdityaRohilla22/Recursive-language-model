@@ -27,3 +27,23 @@ This arrangement allows model to store and access information even when it is no
 
 6. Results and limitations:
    The paper reports ARC-AGI-3 going from 30% to 95.5%, and an 85-hour nanoGPT run with 19 validated records. In one Factorio run, the agent found an exploit, used it, and saved it as a reusable skill and this is a limitation that is listed in the paper.They also say models are not trained to use all the harness features well.
+
+Instead of stuffing an entire large document into the prompt, the agent keeps the text in a Python variable (`context`) inside a persistent REPL and writes Python code to inspect, filter, or aggregate it. For messier text tasks, it can also spawn a recursive child agent via `ask_subagent(subtask, data)`.
+
+## Project files
+
+- `llm.py` - OpenRouter API wrapper with retries and token/latency tracking.
+- `repl.py` - Persistent Python `exec()` environment with stdout/stderr capture, output truncation, and a 10s timeout.
+- `agent.py` - Main agent loop, `ask_subagent()` recursion hook (`max_depth=2`), and JSONL step logging.
+- `generate_data.py` - Deterministic script (`seed=42`) that generates the 12 benchmark cases in `data/benchmark.json`.
+- `eval.py` - Resumable benchmark runner comparing `baseline_llm`, `llm_repl`, and `rlm_agent`.
+- `plot_results.py` - Generates the comparison charts in `figures/` from the JSONL logs.
+- `report.md` - Technical note, architecture details, benchmark results, and limitations.
+
+## Setup
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
