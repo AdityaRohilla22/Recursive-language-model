@@ -115,8 +115,8 @@ def plot_tokens_and_cost(rows):
     ax1.grid(axis="y", alpha=0.3)
     ax1.legend()
 
-    ax2.bar(active_modes, in_cost, label="Input ($0.25/1M)")
-    ax2.bar(active_modes, out_cost, bottom=in_cost, label="Output ($2.00/1M)")
+    ax2.bar(active_modes, in_cost, label="Input $0.02/1M")
+    ax2.bar(active_modes, out_cost, bottom=in_cost, label="Output ($0.096/1M)")
     ax2.set_title("Estimated Cost (USD)")
     ax2.set_ylabel("USD ($)")
     ax2.grid(axis="y", alpha=0.3)
