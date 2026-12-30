@@ -84,7 +84,6 @@ def run_one(case, mode, max_steps, model):
         log_path=TRACES_PATH,
     )
 
-
 def load_results(path):
     by_key = {}
     if not os.path.exists(path):
@@ -98,19 +97,16 @@ def load_results(path):
             by_key[(row["case_id"], row["mode"])] = row
     return by_key
 
-
 def append_result(path, row):
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "a", encoding="utf-8") as f:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
-
 
 def print_summary(by_key, cases):
     print("\n## Overall Comparison")
     print(f"Reference rate: ${INPUT_RATE_PER_1M:.2f}/1M input, ${OUTPUT_RATE_PER_1M:.2f}/1M output\n")
     print("| Mode | Completed | Accuracy | Prompt Tokens | Completion Tokens | Total Tokens | Avg Latency (s) | Subagent Calls | Est. Cost ($) |")
     print("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
-
     for mode in MODES:
         rows = [r for (_, m), r in by_key.items() if m == mode]
         if not rows:
@@ -125,7 +121,6 @@ def print_summary(by_key, cases):
         cost = estimate_cost(pt, ct)
         acc = f"{correct}/{len(rows)} ({(correct / len(rows)) * 100:.1f}%)"
         print(f"| `{mode}` | {len(rows)} | {acc} | {pt:,} | {ct:,} | {tt:,} | {avg_s:.2f} | {subs} | ${cost:.4f} |")
-
     print("\n## Per-Case Results\n")
     print("| Case | Category | `baseline_llm` | `llm_repl` | `rlm_agent` |")
     print("| :--- | :--- | :---: | :---: | :---: |")
@@ -139,7 +134,6 @@ def print_summary(by_key, cases):
                 cells.append("PASS" if r["correct"] else "FAIL")
         print(f"| {c['id']} | {c['category']} | {cells[0]} | {cells[1]} | {cells[2]} |")
 
-
 def main():
     parser = argparse.ArgumentParser(description="Run RLM benchmark across modes.")
     parser.add_argument("--mode", choices=MODES + ["all"], default="all")
@@ -152,19 +146,16 @@ def main():
 
     with open(BENCHMARK_PATH, "r", encoding="utf-8") as f:
         cases = json.load(f)
-
     by_key = load_results(RESULTS_PATH)
     if args.summary:
         print_summary(by_key, cases)
         return
-
     selected_modes = MODES if args.mode == "all" else [args.mode]
     if args.cases:
         wanted = {cid.strip() for cid in args.cases.split(",") if cid.strip()}
         selected_cases = [c for c in cases if c["id"] in wanted]
     else:
         selected_cases = cases
-
     for mode in selected_modes:
         for case in selected_cases:
             key = (case["id"], mode)
@@ -211,7 +202,6 @@ def main():
                 time.sleep(args.delay)
 
     print_summary(by_key, cases)
-
 
 if __name__ == "__main__":
     main()
